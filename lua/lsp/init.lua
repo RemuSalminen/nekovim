@@ -8,6 +8,8 @@ nixInfo.lze.h.lsp.set_ft_fallback(function(name)
   if lspcfg then
     local ok, cfg = pcall(dofile, lspcfg .. "/lsp/" .. name .. ".lua")
     return (ok and cfg or {}).filetypes or {}
+  else
+    return (vim.lsp.config[name] or {}).filetypes or {}
   end
 end)
 

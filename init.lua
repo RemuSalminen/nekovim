@@ -45,27 +45,27 @@ nixInfo.lze.register_handlers {
     spec_field = "auto_enable",
     set_lazy = false,
     modify = function(plugin)
+      local auto_enable = plugin.auto_enable
       if vim.g.nix_info_plugin_name then
-        local auto_enable = plugin.auto_enable
         if type(auto_enable) == "table" then
           for _, name in pairs(plugin.auto_enable) do
             if not nixInfo.get_nix_plugin_path(name) then
-              plugin.enable = false
+              plugin.enabled = false
               break
             end
           end
-      elseif type(auto_enable) == "string" then
-        if not nixInfo.get_nix_plugin_path(auto_enable) then
-          plugin.enable = false
-        end
-      elseif type(auto_enable) == "boolean" then
-        if not nixInfo.get_nix_plugin_path(plugin.name) then
-          plugin.enable = false
+        elseif type(auto_enable) == "string" then
+          if not nixInfo.get_nix_plugin_path(auto_enable) then
+            plugin.enabled = false
+          end
+        elseif type(auto_enable) == "boolean" and auto_enable then
+          if not nixInfo.get_nix_plugin_path(plugin.name) then
+            plugin.enabled = false
+          end
         end
       end
-    end
-    return plugin
-  end,
+      return plugin
+    end,
   },
   {
     -- Use Categories from Module
