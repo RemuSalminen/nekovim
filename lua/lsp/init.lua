@@ -70,4 +70,5 @@ nixInfo.lze.load {
   { import = "lsp.python" },
   { import = "lsp.markdown" },
   { import = "lsp.ansible" },
+  { import = "lsp.docker" },
 }

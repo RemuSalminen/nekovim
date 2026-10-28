@@ -129,6 +129,14 @@ inputs: { config, wlib, lib, pkgs, options, ... }:
           ansible-vim
         ];
       };
+      docker = {
+        after = [ "general" ];
+        lazy = true;
+        runtimePkgs = with pkgs; [
+          docker-language-server
+        ];
+        data = null;
+      };
       markdown = {
         after = [ "general" ];
         lazy = true;
