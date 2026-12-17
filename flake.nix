@@ -25,48 +25,55 @@
     };
   };
 
-  outputs = { self, nixpkgs, wrappers, ... } @ inputs:
-  let
-    forEachSystem = nixpkgs.lib.genAttrs nixpkgs.lib.platforms.all;
-    module = nixpkgs.lib.modules.importApply ./module.nix inputs;
-    wrapper = wrappers.lib.evalModule module;
-  in
-  {
-    wrapperModules = {
-      neovim = module;
-      default = self.wrapperModules.neovim;
-    };
-    wrappers = {
-      neovim = wrapper.config;
-      default = self.wrappers.neovim;
-    };
-    # Overlay pkgs neovim with the wrapped neovim
-    overlays = {
-      neovim = final: prev: { neovim = self.wrappers.neovim.wrap { pkgs = final; }; };
-      default = self.overlays.neovim;
-    };
-    # Make the Wraps into actual packages
-    packages = forEachSystem (system:
-      let
-        pkgs = import nixpkgs { inherit system; };
-      in
-      {
-        neovim = self.wrappers.neovim.wrap { inherit pkgs; };
-        default = self.packages.${system}.neovim;
-      }
-    );
+  outputs =
+    {
+      self,
+      nixpkgs,
+      wrappers,
+      ...
+    }@inputs:
+    let
+      forEachSystem = nixpkgs.lib.genAttrs nixpkgs.lib.platforms.all;
+      module = nixpkgs.lib.modules.importApply ./module.nix inputs;
+      wrapper = wrappers.lib.evalModule module;
+    in
+    {
+      wrapperModules = {
+        neovim = module;
+        default = self.wrapperModules.neovim;
+      };
+      wrappers = {
+        neovim = wrapper.config;
+        default = self.wrappers.neovim;
+      };
+      # Overlay pkgs neovim with the wrapped neovim
+      overlays = {
+        neovim = final: prev: { neovim = self.wrappers.neovim.wrap { pkgs = final; }; };
+        default = self.overlays.neovim;
+      };
+      # Make the Wraps into actual packages
+      packages = forEachSystem (
+        system:
+        let
+          pkgs = import nixpkgs { inherit system; };
+        in
+        {
+          neovim = self.wrappers.neovim.wrap { inherit pkgs; };
+          default = self.packages.${system}.neovim;
+        }
+      );
 
-    # Export NixOS and HomeManager modules
-    nixosModules = {
-      default = self.nixosModules.neovim;
-      neovim = wrappers.lib.getInstallModule {
-        name = "neovim";
-        value = module;
+      # Export NixOS and HomeManager modules
+      nixosModules = {
+        default = self.nixosModules.neovim;
+        neovim = wrappers.lib.getInstallModule {
+          name = "neovim";
+          value = module;
+        };
+      };
+      homeModules = {
+        default = self.homeModules.neovim;
+        neovim = self.nixosModules.neovim;
       };
     };
-    homeModules = {
-      default = self.homeModules.neovim;
-      neovim = self.nixosModules.neovim;
-    };
-  };
 }

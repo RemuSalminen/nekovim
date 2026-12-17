@@ -1,4 +1,12 @@
-inputs: { config, wlib, lib, pkgs, options, ... }:
+inputs:
+{
+  config,
+  wlib,
+  lib,
+  pkgs,
+  options,
+  ...
+}:
 
 {
   imports = [ wlib.wrapperModules.neovim ];
@@ -52,7 +60,6 @@ inputs: { config, wlib, lib, pkgs, options, ... }:
 
   config.binName = "nekovim";
   #config.settings.aliases = [ "vim" "nvim" ];
-
 
   config = {
     # Get pkgs from each spec
@@ -110,13 +117,12 @@ inputs: { config, wlib, lib, pkgs, options, ... }:
 
           //
 
-          (with pkgs.vimPlugins;
-          {
-            "onedark" = onedarkpro-nvim;
-            "onelight" = onedarkpro-nvim;
-            "onedark_dark" = onedarkpro-nvim;
-            "onedark_vivid" = onedarkpro-nvim;
-          })
+            (with pkgs.vimPlugins; {
+              "onedark" = onedarkpro-nvim;
+              "onelight" = onedarkpro-nvim;
+              "onedark_dark" = onedarkpro-nvim;
+              "onedark_vivid" = onedarkpro-nvim;
+            })
         );
       };
       ansible = {
@@ -202,15 +208,23 @@ inputs: { config, wlib, lib, pkgs, options, ... }:
     };
     # To be able to modify specs from outside the Module.
     ## "parent" refers to the Original values.
-    specMods = { parentSpec ? null, parentOpts ? null, parentName ? null, config, ... }: {
-      # add a runtimePkgs field to the specs themselves
-      options.runtimePkgs = options.runtimePkgs // {
-        description = ''
-          A runtimePkgs spec field to put packages on the PATH
-          If the spec is disabled, this value will not be included in the resulting neovim derivation
-        '';
+    specMods =
+      {
+        parentSpec ? null,
+        parentOpts ? null,
+        parentName ? null,
+        config,
+        ...
+      }:
+      {
+        # add a runtimePkgs field to the specs themselves
+        options.runtimePkgs = options.runtimePkgs // {
+          description = ''
+            A runtimePkgs spec field to put packages on the PATH
+            If the spec is disabled, this value will not be included in the resulting neovim derivation
+          '';
+        };
       };
-    };
     #settings = {};
   };
 }
