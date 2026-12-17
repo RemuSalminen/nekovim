@@ -38,6 +38,22 @@ nixInfo.lze.load {
 --    end,
   },
   {
+    "conform.nvim",
+    auto_enable = true,
+    after = function(_)
+      require("conform").setup({
+        default_format_opts = {
+          lsp_format = "fallback",
+        },
+        format_on_save = {
+          lsp_format = "fallback",
+        },
+        notify_on_error = true,
+        notify_no_formatters = true,
+      })
+    end,
+  },
+  {
     "blink.cmp",
     auto_enable = true,
     event = "DeferredUIEnter",

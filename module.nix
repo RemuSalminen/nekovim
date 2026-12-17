@@ -89,6 +89,7 @@ inputs: { config, wlib, lib, pkgs, options, ... }:
           neo-tree-nvim
 
           nvim-lspconfig
+          conform-nvim
           blink-cmp
           blink-compat
           mini-hipatterns
